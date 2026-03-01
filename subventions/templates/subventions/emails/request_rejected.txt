@@ -1,0 +1,11 @@
+Bonjour {{ association.name }},
+
+Nous sommes au regret de vous informer que votre demande de subvention pour l'année {{ request.period.year }} n'a pas pu être acceptée.
+
+📋 Motif du refus :
+{{ reason }}
+
+Si vous avez des questions concernant cette décision, n'hésitez pas à nous contacter.
+
+Cordialement,
+L'équipe {{ site_name }}

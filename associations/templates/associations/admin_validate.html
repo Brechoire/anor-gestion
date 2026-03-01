@@ -1,0 +1,277 @@
+{% extends 'base_velvet.html' %}
+
+{% block title %}Valider - {{ association.name }}{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 velvet-gradient opacity-90"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Breadcrumb -->
+        <nav class="flex items-center text-sm text-white/80 mb-4">
+            <a href="{% url 'associations:admin_validation_list' %}" class="hover:text-white transition-colors">
+                Validation
+            </a>
+            <svg class="w-4 h-4 mx-2" fill="currentColor" viewBox="0 0 20 20">
+                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd"/>
+            </svg>
+            <span class="text-white font-medium">{{ association.name|truncatechars:30 }}</span>
+        </nav>
+        
+        <h1 class="font-display text-3xl md:text-4xl font-bold text-white">
+            Validation de l'association
+        </h1>
+    </div>
+</section>
+
+<!-- Main Content -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- Left Column - Association Info -->
+        <div class="lg:col-span-2 space-y-6">
+            
+            <!-- Association Card -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
+                <!-- Warning Header -->
+                <div class="bg-yellow-50 dark:bg-yellow-900/20 border-b border-yellow-200 dark:border-yellow-800 px-6 py-4">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-yellow-100 dark:bg-yellow-800 flex items-center justify-center">
+                            <svg class="w-5 h-5 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 class="font-display text-sm font-bold text-yellow-800 dark:text-yellow-200">En attente de validation</h2>
+                            <p class="text-sm text-yellow-700 dark:text-yellow-300">Créée le {{ association.created_at|date:"d/m/Y à H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="p-8">
+                    <!-- Header with Logo -->
+                    <div class="flex items-start gap-4 mb-8">
+                        <div class="w-20 h-20 rounded-2xl bg-primary-100 flex items-center justify-center text-3xl font-bold text-primary-500 shadow-lg">
+                            {{ association.name|first|upper }}
+                        </div>
+                        
+                        <div class="flex-1">
+                            <h1 class="font-display text-2xl font-bold text-gray-900 dark:text-white mb-2">{{ association.name }}</h1>
+                            
+                            <div class="flex flex-wrap items-center gap-3">
+                                <span class="velvet-badge px-3 py-1 rounded-full text-xs font-semibold">
+                                    {{ association.category.name }}
+                                </span>
+                                
+                                <span class="text-sm text-gray-500 font-mono">SIRET: {{ association.siret }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Description -->
+                    <div class="mb-8">
+                        <h3 class="font-display text-lg font-bold text-gray-900 dark:text-white mb-3">Description</h3>
+                        
+                        <div class="prose dark:prose-invert max-w-none text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 rounded-xl p-4">
+                            {{ association.description|linebreaks }}
+                        </div>
+                    </div>
+                    
+                    <!-- Contact Info Grid -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                </svg>
+                            </div>
+                            
+                            <div>
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">Adresse</p>
+                                <p class="text-sm text-gray-600 dark:text-gray-400 whitespace-pre-line">{{ association.address }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-start gap-3">
+                            <div class="w-10 h-10 rounded-xl bg-secondary-100 dark:bg-secondary-900/30 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-secondary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                            
+                            <div>
+                                <p class="text-sm font-medium text-gray-900 dark:text-white">Contact</p>
+                                <div class="space-y-1">
+                                    <a href="mailto:{{ association.email }}" class="text-sm text-primary-500 hover:text-primary-600 block">
+                                        {{ association.email }}
+                                    </a>
+                                    <p class="text-sm text-gray-600 dark:text-gray-400">{{ association.phone }}</p>
+                                    
+                                    {% if association.website %}
+                                        <a href="{{ association.website }}" target="_blank" rel="noopener noreferrer" class="text-sm text-primary-500 hover:text-primary-600 flex items-center gap-1">
+                                            Site web
+                                            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                                            </svg>
+                                        </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        
+        <!-- Right Column - President & Validation -->
+        <div class="space-y-6">
+            
+            <!-- President Card -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                <h3 class="font-display text-lg font-bold text-gray-900 dark:text-white mb-4">Président</h3>
+                
+                {% with president=association.get_president %}
+                    {% if president %}
+                        <div class="flex items-center gap-4">
+                            <div class="w-14 h-14 rounded-full bg-primary-500 flex items-center justify-center text-xl font-bold text-white">
+                                {{ president|first|upper }}
+                            </div>
+                            
+                            <div>
+                                <p class="font-semibold text-gray-900 dark:text-white">{{ president }}</p>
+                                <p class="text-sm text-gray-500">{{ association.president_email|default:"Email non renseigné" }}</p>
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-secondary-100 text-secondary-600 mt-1">
+                                    Président
+                                </span>
+                            </div>
+                        </div>
+                    {% else %}
+                        <p class="text-gray-500 italic">Aucun président renseigné</p>
+                    {% endif %}
+                {% endwith %}
+            </div>
+            
+            
+            <!-- Validation Form -->
+            <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-6">
+                <h3 class="font-display text-lg font-bold text-gray-900 dark:text-white mb-6">Décision</h3>
+                
+                <form method="post" class="space-y-6" id="validation-form">
+                    {% csrf_token %}
+                    
+                    <!-- Action Selection -->
+                    <div class="space-y-3">
+                        <label class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-3">Action</label>
+                        
+                        <!-- Validate Option -->
+                        <label class="relative flex cursor-pointer rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 p-4 hover:border-green-400 transition-all group">
+                            <input type="radio" name="{{ form.action.name }}" value="validate" class="peer sr-only" checked>
+                            
+                            <div class="flex items-center gap-4 flex-1">
+                                <div class="w-12 h-12 rounded-full bg-green-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <svg class="w-6 h-6 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-900 dark:text-white">Valider</p>
+                                    <p class="text-sm text-gray-500">Rendre l'association visible publiquement</p>
+                                </div>
+                                
+                                <div class="w-6 h-6 rounded-full border-2 border-gray-300 peer-checked:border-green-500 peer-checked:bg-green-500 flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </label>
+                        
+                        <!-- Reject Option -->
+                        <label class="relative flex cursor-pointer rounded-xl border-2 border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700 p-4 hover:border-red-400 transition-all group">
+                            <input type="radio" name="{{ form.action.name }}" value="reject" class="peer sr-only">
+                            
+                            <div class="flex items-center gap-4 flex-1">
+                                <div class="w-12 h-12 rounded-full bg-red-100 flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <svg class="w-6 h-6 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                                    </svg>
+                                </div>
+                                
+                                <div class="flex-1">
+                                    <p class="font-semibold text-gray-900 dark:text-white">Refuser</p>
+                                    <p class="text-sm text-gray-500">Archiver l'association</p>
+                                </div>
+                                
+                                <div class="w-6 h-6 rounded-full border-2 border-gray-300 peer-checked:border-red-500 peer-checked:bg-red-500 flex items-center justify-center">
+                                    <svg class="w-4 h-4 text-white opacity-0 peer-checked:opacity-100" fill="currentColor" viewBox="0 0 20 20">
+                                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                                    </svg>
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                    
+                    <!-- Comment -->
+                    <div>
+                        <label for="{{ form.comment.id_for_label }}" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">
+                            Commentaire (optionnel)
+                        </label>
+                        
+                        <textarea 
+                            name="{{ form.comment.name }}" 
+                            id="{{ form.comment.id_for_label }}"
+                            rows="3"
+                            placeholder="Expliquez votre décision..."
+                            class="w-full px-4 py-3 rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all resize-none"
+                        >{{ form.comment.value|default:'' }}</textarea>
+                    </div>
+                    
+                    <!-- Submit Buttons -->
+                    <div class="space-y-3">
+                        <button type="submit" 
+                                class="w-full flex items-center justify-center py-3 px-4 rounded-xl btn-gradient text-white font-semibold shadow-lg hover:shadow-xl transition-all">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            Confirmer la décision
+                        </button>
+                        
+                        <a href="{% url 'associations:admin_validation_list' %}" 
+                           class="block w-full text-center py-3 px-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
+                            Annuler
+                        </a>
+                    </div>
+                </form>
+
+                <!-- Info Note -->
+                <div class="mt-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-xl">
+                    <div class="flex items-start gap-3">
+                        <svg class="w-5 h-5 text-blue-600 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        
+                        <p class="text-sm text-blue-700 dark:text-blue-300">
+                            Un email de notification sera envoyé à <span class="font-semibold">{{ association.president_email|default:"l'association" }}</span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* Custom radio button styles */
+    input[type="radio"]:checked + div {
+        border-color: inherit;
+    }
+    
+    label:has(input[type="radio"]:checked) {
+        border-color: currentColor;
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,110 @@
+{% extends 'base_velvet.html' %}
+
+{% block title %}Détail de la demande{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 velvet-gradient opacity-90"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div>
+                <h1 class="font-display text-3xl md:text-4xl font-bold text-white mb-2">
+                    Demande de subvention
+                </h1>
+                <p class="text-white/80">{{ request_obj.association.name }} - {{ request_obj.period.year }}</p>
+            </div>
+            
+            <div class="mt-6 md:mt-0">
+                <a href="{% url 'subventions:admin_request_list' request_obj.period.pk %}" 
+                   class="inline-flex items-center bg-white/20 backdrop-blur-sm text-white px-6 py-3 rounded-full font-semibold hover:bg-white/30 transition-all">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                    </svg>
+                    Retour aux demandes
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <!-- Informations association -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 mb-8">
+        <div class="flex items-center gap-3 mb-6">
+            <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                <svg class="w-6 h-6 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
+                </svg>
+            </div>
+            <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Association</h2>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+                <p class="text-sm text-gray-500">Nom</p>
+                <p class="font-medium text-gray-900 dark:text-white">{{ request_obj.association.name }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Catégorie</p>
+                <p class="font-medium text-gray-900 dark:text-white">{{ request_obj.association.category.name }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Email</p>
+                <p class="font-medium text-gray-900 dark:text-white">{{ request_obj.association.email }}</p>
+            </div>
+            <div>
+                <p class="text-sm text-gray-500">Téléphone</p>
+                <p class="font-medium text-gray-900 dark:text-white">{{ request_obj.association.phone }}</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Statut -->
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8 mb-8">
+        <div class="flex items-center justify-between">
+            <div>
+                <p class="text-sm text-gray-500 mb-1">Statut de la demande</p>
+                <span class="inline-flex px-4 py-2 rounded-full text-sm font-semibold
+                    {% if request_obj.status == 'validated' %}bg-green-100 text-green-700
+                    {% elif request_obj.status == 'pending' %}bg-yellow-100 text-yellow-700
+                    {% else %}bg-red-100 text-red-700{% endif %}">
+                    {{ request_obj.get_status_display }}
+                </span>
+            </div>
+            
+            <div class="text-right">
+                <p class="text-sm text-gray-500 mb-1">Montant demandé</p>
+                <p class="text-3xl font-bold text-primary-600">{{ request_obj.requested_amount|floatformat:2 }} €</p>
+            </div>
+        </div>
+        
+        {% if request_obj.status != 'pending' %}
+            <div class="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                <p class="text-sm text-gray-500">Traité par</p>
+                <p class="font-medium text-gray-900 dark:text-white">{{ request_obj.validated_by.get_full_name|default:request_obj.validated_by.email }} le {{ request_obj.validated_at|date:"d/m/Y à H:i" }}</p>
+                
+                {% if request_obj.rejection_reason %}
+                    <div class="mt-4 p-4 bg-red-50 dark:bg-red-900/20 rounded-xl">
+                        <p class="text-sm text-red-600 dark:text-red-400">
+                            <strong>Motif du refus :</strong> {{ request_obj.rejection_reason }}
+                        </p>
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+    
+    {% if request_obj.status == 'pending' %}
+        <div class="flex justify-center">
+            <a href="{% url 'subventions:admin_request_validate' request_obj.pk %}" 
+               class="inline-flex items-center px-8 py-4 rounded-xl bg-green-500 text-white font-semibold shadow-lg hover:bg-green-600 transition-all">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                </svg>
+                Traiter cette demande
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

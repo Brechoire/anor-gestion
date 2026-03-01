@@ -1,0 +1,61 @@
+{% extends 'base_velvet.html' %}
+
+{% block title %}Supprimer la période{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 velvet-gradient opacity-90"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center">
+            <h1 class="font-display text-3xl md:text-4xl font-bold text-white mb-2">
+                Supprimer la période
+            </h1>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-2xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+        <div class="text-center mb-8">
+            <div class="w-20 h-20 mx-auto mb-6 rounded-full bg-red-100 flex items-center justify-center">
+                <svg class="w-10 h-10 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                </svg>
+            </div>
+            
+            <h2 class="font-display text-2xl font-bold text-gray-900 dark:text-white mb-4">
+                Êtes-vous sûr ?
+            </h2>
+            
+            <p class="text-gray-600 dark:text-gray-300 mb-2">
+                Vous êtes sur le point de supprimer la période :
+            </p>
+            
+            <p class="text-xl font-semibold text-gray-900 dark:text-white mb-6">
+                {{ object.title }} ({{ object.year }})
+            </p>
+            
+            <p class="text-sm text-red-600 mb-8">
+                ⚠️ Cette action est irréversible. Toutes les demandes associées seront également supprimées.
+            </p>
+        </div>
+        
+        <form method="post">
+            {% csrf_token %}
+            
+            <div class="flex items-center justify-center gap-4">
+                <a href="{% url 'subventions:admin_period_list' %}" 
+                   class="px-8 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-800 transition-all">
+                    Annuler
+                </a>
+                
+                <button type="submit" 
+                        class="px-8 py-3 rounded-xl bg-red-500 text-white font-semibold shadow-lg hover:bg-red-600 transition-all">
+                    Confirmer la suppression
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

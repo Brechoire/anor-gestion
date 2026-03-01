@@ -1,0 +1,111 @@
+{% extends 'base_velvet.html' %}
+
+{% block title %}Périodes de subvention{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 velvet-gradient opacity-90"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div>
+                <h1 class="font-display text-3xl md:text-4xl font-bold text-white mb-2">
+                    Périodes de subvention
+                </h1>
+                <p class="text-white/80">Gérez les campagnes de demande de subvention</p>
+            </div>
+            
+            <div class="mt-6 md:mt-0">
+                <a href="{% url 'subventions:admin_period_create' %}" 
+                   class="inline-flex items-center bg-white text-primary-500 px-6 py-3 rounded-full font-semibold shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Nouvelle période
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {% if periods %}
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50 dark:bg-gray-700">
+                        <tr>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white">Année</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white">Titre</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white">Période</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white">Statut</th>
+                            <th class="px-6 py-4 text-left text-sm font-semibold text-gray-900 dark:text-white">Demandes</th>
+                            <th class="px-6 py-4 text-right text-sm font-semibold text-gray-900 dark:text-white">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200 dark:divide-gray-700">
+                        {% for period in periods %}
+                            <tr class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
+                                <td class="px-6 py-4 text-sm text-gray-900 dark:text-white font-medium">
+                                    {{ period.year }}
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-900 dark:text-white">
+                                    {{ period.title }}
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
+                                    {{ period.start_date|date:"d/m/Y H:i" }} - {{ period.end_date|date:"d/m/Y H:i" }}
+                                </td>
+                                <td class="px-6 py-4">
+                                    <span class="inline-flex px-3 py-1 rounded-full text-xs font-semibold
+                                        {% if period.status == 'open' %}bg-green-100 text-green-700
+                                        {% elif period.status == 'draft' %}bg-yellow-100 text-yellow-700
+                                        {% else %}bg-red-100 text-red-700{% endif %}">
+                                        {{ period.get_status_display }}
+                                    </span>
+                                </td>
+                                <td class="px-6 py-4 text-sm text-gray-600 dark:text-gray-300">
+                                    <a href="{% url 'subventions:admin_request_list' period.pk %}" class="hover:text-primary-500">
+                                        {{ period.requests.count }} demande(s)
+                                    </a>
+                                </td>
+                                <td class="px-6 py-4 text-right space-x-2">
+                                    <a href="{% url 'subventions:admin_period_update' period.pk %}" 
+                                       class="text-primary-500 hover:text-primary-600 text-sm font-medium">
+                                        Modifier
+                                    </a>
+                                    <a href="{% url 'subventions:admin_request_list' period.pk %}" 
+                                       class="text-secondary-500 hover:text-secondary-600 text-sm font-medium">
+                                        Voir demandes
+                                    </a>
+                                    <a href="{% url 'subventions:admin_period_delete' period.pk %}" 
+                                       class="text-red-500 hover:text-red-600 text-sm font-medium"
+                                       onclick="return confirm('Êtes-vous sûr de vouloir supprimer cette période ?')">
+                                        Supprimer
+                                    </a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% else %}
+        <div class="text-center py-20">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Aucune période</h3>
+            <p class="text-gray-500 dark:text-gray-400 mb-6">Commencez par créer une période de subvention.</p>
+            <a href="{% url 'subventions:admin_period_create' %}" 
+               class="inline-flex items-center btn-gradient text-white px-6 py-3 rounded-full font-medium shadow-lg hover:shadow-xl transition-all">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Créer une période
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

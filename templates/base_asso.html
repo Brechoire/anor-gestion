@@ -1,0 +1,548 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Espace de gestion des associations">
+    <title>{% block title %}Dashboard Association{% endblock %}</title>
+    
+    <!-- Tailwind CSS CDN avec configuration personnalisée -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+    <script src="https://unpkg.com/htmx.org/dist/ext/loading-states.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#e6f0f9',
+                            100: '#cce0f3',
+                            200: '#99c2e7',
+                            300: '#66a3db',
+                            400: '#3385cf',
+                            500: '#1C75B8',
+                            600: '#175e93',
+                            700: '#12486e',
+                            800: '#0c314a',
+                            900: '#061925',
+                        },
+                        secondary: {
+                            50: '#f5fae6',
+                            100: '#ebf5cc',
+                            200: '#d6eb99',
+                            300: '#c2e266',
+                            400: '#add833',
+                            500: '#A6CE39',
+                            600: '#85a52e',
+                            700: '#647c22',
+                            800: '#425217',
+                            900: '#21290b',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.3s ease-in-out',
+                        'slide-up': 'slideUp 0.4s ease-out',
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Styles personnalisés pour RGAA AAA et Dark Mode -->
+    <style>
+        /* Focus visible pour navigation clavier */
+        *:focus-visible {
+            outline: 3px solid #d6e07f;
+            outline-offset: 2px;
+        }
+        
+        .dark *:focus-visible {
+            outline-color: #75bded;
+        }
+        
+        /* Skip link pour accessibilité */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: #3a9bdc;
+            color: white;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 100;
+            border-radius: 0 0 4px 0;
+        }
+        
+        .skip-link:focus {
+            top: 0;
+        }
+        
+        /* Contraste élevé pour les liens */
+        a {
+            text-decoration: underline;
+        }
+        
+        a:hover {
+            text-decoration: none;
+        }
+        
+        /* Réduction des animations pour les utilisateurs qui le préfèrent */
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+        
+        /* Toast notifications */
+        .toast {
+            animation: slideInRight 0.3s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        .toast.hiding {
+            animation: slideOutRight 0.3s ease-in forwards;
+        }
+        
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+        
+        /* Modal backdrop */
+        .modal-backdrop {
+            backdrop-filter: blur(4px);
+        }
+        
+        /* HTMX indicator */
+        .htmx-indicator {
+            opacity: 0;
+            transition: opacity 200ms;
+        }
+        
+        .htmx-request .htmx-indicator {
+            opacity: 1;
+        }
+        
+        .htmx-request.htmx-indicator {
+            opacity: 1;
+        }
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 4px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        .dark ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+        
+        .dark ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+        
+        /* Search highlight */
+        .search-highlight {
+            background: linear-gradient(120deg, #d6e07f 0%, #d6e07f 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 88%;
+        }
+    </style>
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 font-sans antialiased transition-colors duration-200" hx-ext="loading-states">
+    <!-- Skip link pour accessibilité -->
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+    
+    <div class="min-h-screen flex flex-col">
+        <!-- Header principal -->
+        <header class="bg-white shadow-sm border-b border-gray-200" role="banner">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <!-- Logo et lien retour -->
+                    <div class="flex items-center">
+                        <a href="{% url 'home' %}" 
+                           class="flex items-center text-primary-500 hover:text-primary-600 transition-colors"
+                           aria-label="Retour sur le site principal">
+                            <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/>
+                            </svg>
+                            <span class="font-medium">Retour sur le site</span>
+                        </a>
+                    </div>
+                    
+                     <!-- Navigation principale desktop -->
+                     <nav class="hidden md:flex space-x-8" role="navigation" aria-label="Navigation principale">
+                         {% if user.is_superuser %}
+                             <a href="{% url 'associations:admin_validation_list' %}" 
+                                class="text-secondary-700 hover:text-secondary-800 px-3 py-2 rounded-md text-sm font-medium transition-colors"
+                                aria-current="{% if request.resolver_match.url_name == 'admin_validation_list' %}page{% endif %}">
+                                 Valider Assos
+                             </a>
+                         {% endif %}
+                     </nav>
+                     
+                     <!-- Menu utilisateur -->
+                     <div class="flex items-center space-x-4">
+                         <!-- Dark mode toggle -->
+                         <button type="button"
+                                 onclick="toggleDarkMode()"
+                                 class="p-2 rounded-lg text-gray-500 hover:text-primary-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                                 aria-label="Basculer le mode sombre">
+                             <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                             </svg>
+                             <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                             </svg>
+                         </button>
+
+                         {% if user.is_authenticated %}
+                             <!-- Dropdown utilisateur -->
+                             <div class="relative" id="user-dropdown-container">
+                                 <button type="button"
+                                         onclick="toggleUserDropdown()"
+                                         class="flex items-center space-x-2 text-gray-700 hover:text-primary-500 text-sm font-medium transition-colors px-3 py-2 rounded-md hover:bg-gray-100 dark:hover:bg-gray-800"
+                                         aria-expanded="false"
+                                         aria-haspopup="true"
+                                         aria-controls="user-dropdown-menu">
+                                     <span>{{ user.first_name|default:user.email }}</span>
+                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" id="dropdown-arrow">
+                                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                                     </svg>
+                                 </button>
+                                 
+                                 <!-- Menu dropdown -->
+                                 <div id="user-dropdown-menu" 
+                                      class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-md shadow-lg py-1 z-50 border border-gray-200 dark:border-gray-700"
+                                      role="menu"
+                                      aria-orientation="vertical">
+                                     <a href="{% url 'associations:my_list' %}" 
+                                        class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                        role="menuitem">
+                                         Mes asso
+                                     </a>
+                                     <a href="{% url 'associations:create' %}" 
+                                        class="block px-4 py-2 text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+                                        role="menuitem">
+                                         Créer une asso
+                                     </a>
+                                     <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
+                                     <form method="post" action="{% url 'accounts:logout' %}" class="block" role="none">
+                                         {% csrf_token %}
+                                         <button type="submit" 
+                                                 class="w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors"
+                                                 role="menuitem">
+                                             Déconnexion
+                                         </button>
+                                     </form>
+                                 </div>
+                             </div>
+                         {% else %}
+                             <a href="{% url 'accounts:login' %}" 
+                                class="text-primary-500 hover:text-primary-600 text-sm font-medium transition-colors">
+                                 Connexion
+                             </a>
+                         {% endif %}
+                         
+                         <!-- Bouton menu mobile -->
+                         <button type="button" 
+                                 class="md:hidden p-2 rounded-md text-gray-600 hover:text-primary-500 hover:bg-gray-100 transition-colors"
+                                 aria-expanded="false"
+                                 aria-controls="mobile-menu"
+                                 aria-label="Ouvrir le menu"
+                                 onclick="toggleMobileMenu()">
+                             <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                             </svg>
+                         </button>
+                     </div>
+                </div>
+            </div>
+            
+            <!-- Menu mobile -->
+            <nav id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-200" role="navigation" aria-label="Navigation mobile">
+                <div class="px-2 pt-2 pb-3 space-y-1">
+                    <a href="{% url 'associations:my_list' %}" 
+                       class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary-500 hover:bg-gray-50 transition-colors"
+                       aria-current="{% if request.resolver_match.url_name == 'my_list' %}page{% endif %}">
+                        Mes Associations
+                    </a>
+                    <a href="{% url 'associations:create' %}" 
+                       class="block px-3 py-2 rounded-md text-base font-medium text-gray-700 hover:text-primary-500 hover:bg-gray-50 transition-colors"
+                       aria-current="{% if request.resolver_match.url_name == 'create' %}page{% endif %}">
+                        Créer une association
+                    </a>
+                    {% if user.is_superuser %}
+                        <a href="{% url 'associations:admin_validation_list' %}" 
+                           class="block px-3 py-2 rounded-md text-base font-medium text-secondary-700 hover:text-secondary-800 hover:bg-secondary-50 transition-colors"
+                           aria-current="{% if request.resolver_match.url_name == 'admin_validation_list' %}page{% endif %}">
+                            Valider Assos
+                        </a>
+                    {% endif %}
+                </div>
+            </nav>
+        </header>
+        
+        <!-- Contenu principal -->
+        <main id="main-content" class="flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full" role="main">
+            <!-- Messages -->
+            {% if messages %}
+                <div class="mb-6 space-y-3" role="alert" aria-live="polite">
+                    {% for message in messages %}
+                        <div class="rounded-md p-4 {% if message.tags == 'success' %}bg-green-50 text-green-800 border border-green-200{% elif message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200{% elif message.tags == 'warning' %}bg-yellow-50 text-yellow-800 border border-yellow-200{% else %}bg-primary-50 text-primary-800 border border-primary-200{% endif %}">
+                            <div class="flex">
+                                <div class="flex-shrink-0">
+                                    {% if message.tags == 'success' %}
+                                        <svg class="h-5 w-5 text-green-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
+                                        </svg>
+                                    {% elif message.tags == 'error' %}
+                                        <svg class="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+                                        </svg>
+                                    {% else %}
+                                        <svg class="h-5 w-5 text-primary-400" fill="currentColor" viewBox="0 0 20 20" aria-hidden="true">
+                                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/>
+                                        </svg>
+                                    {% endif %}
+                                </div>
+                                <div class="ml-3">
+                                    <p class="text-sm font-medium">{{ message }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            <!-- Contenu de la page -->
+            {% block content %}{% endblock %}
+        </main>
+        
+        <!-- Footer -->
+        <footer class="bg-white border-t border-gray-200 mt-auto" role="contentinfo">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-500 text-sm">
+                        &copy; {% now "Y" %} Espace Associations. Tous droits réservés.
+                    </p>
+                    <nav class="mt-4 md:mt-0" aria-label="Liens footer">
+                        <ul class="flex space-x-6 text-sm">
+                            <li>
+                                <a href="{% url 'home' %}" class="text-gray-500 hover:text-primary-500 transition-colors">
+                                    Accueil
+                                </a>
+                            </li>
+                            <li>
+                                <a href="{% url 'associations:list' %}" class="text-gray-500 hover:text-primary-500 transition-colors">
+                                    Annuaire
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                </div>
+            </div>
+        </footer>
+    </div>
+    
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-3" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- Script pour le menu mobile -->
+    <script>
+        // Mobile menu toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            const button = document.querySelector('[aria-controls="mobile-menu"]');
+            const isExpanded = button.getAttribute('aria-expanded') === 'true';
+            
+            menu.classList.toggle('hidden');
+            button.setAttribute('aria-expanded', !isExpanded);
+            button.setAttribute('aria-label', isExpanded ? 'Ouvrir le menu' : 'Fermer le menu');
+        }
+
+        // User dropdown toggle
+        function toggleUserDropdown() {
+            const dropdown = document.getElementById('user-dropdown-menu');
+            const button = document.querySelector('#user-dropdown-container > button');
+            const arrow = document.getElementById('dropdown-arrow');
+            const isExpanded = button.getAttribute('aria-expanded') === 'true';
+            
+            dropdown.classList.toggle('hidden');
+            button.setAttribute('aria-expanded', !isExpanded);
+            
+            // Rotate arrow
+            if (!isExpanded) {
+                arrow.style.transform = 'rotate(180deg)';
+            } else {
+                arrow.style.transform = 'rotate(0deg)';
+            }
+        }
+        
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdownContainer = document.getElementById('user-dropdown-container');
+            if (dropdownContainer && !dropdownContainer.contains(event.target)) {
+                const dropdown = document.getElementById('user-dropdown-menu');
+                const button = document.querySelector('#user-dropdown-container > button');
+                const arrow = document.getElementById('dropdown-arrow');
+                
+                if (dropdown && !dropdown.classList.contains('hidden')) {
+                    dropdown.classList.add('hidden');
+                    button.setAttribute('aria-expanded', 'false');
+                    arrow.style.transform = 'rotate(0deg)';
+                }
+            }
+        });
+
+        // Dark mode
+        function toggleDarkMode() {
+            const html = document.documentElement;
+            const isDark = html.classList.toggle('dark');
+            localStorage.setItem('darkMode', isDark ? 'true' : 'false');
+            updateDarkModeIcons();
+        }
+
+        function updateDarkModeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+            
+            if (isDark) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        // Initialize dark mode
+        if (localStorage.getItem('darkMode') === 'true' || 
+            (!localStorage.getItem('darkMode') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        }
+        updateDarkModeIcons();
+
+        // Toast notifications
+        function showToast(message, type = 'info', duration = 5000) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            const colors = {
+                success: 'bg-green-50 text-green-800 border-green-200',
+                error: 'bg-red-50 text-red-800 border-red-200',
+                warning: 'bg-yellow-50 text-yellow-800 border-yellow-200',
+                info: 'bg-primary-50 text-primary-800 border-primary-200'
+            };
+            
+            const icons = {
+                success: '<svg class="w-5 h-5 text-green-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>',
+                error: '<svg class="w-5 h-5 text-red-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>',
+                warning: '<svg class="w-5 h-5 text-yellow-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/></svg>',
+                info: '<svg class="w-5 h-5 text-primary-400" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd"/></svg>'
+            };
+            
+            toast.className = `toast flex items-center p-4 rounded-lg shadow-lg border ${colors[type]} max-w-sm`;
+            toast.innerHTML = `
+                <div class="flex-shrink-0">${icons[type]}</div>
+                <div class="ml-3 flex-1">
+                    <p class="text-sm font-medium">${message}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="ml-4 text-gray-400 hover:text-gray-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            `;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.add('hiding');
+                setTimeout(() => toast.remove(), 300);
+            }, duration);
+        }
+
+
+
+        // Convert Django messages to toasts
+        document.addEventListener('DOMContentLoaded', function() {
+            const messages = document.querySelectorAll('[role="alert"] .rounded-md');
+            messages.forEach(msg => {
+                const text = msg.querySelector('p').textContent;
+                if (msg.classList.contains('bg-green-50')) showToast(text, 'success', 3000);
+                else if (msg.classList.contains('bg-red-50')) showToast(text, 'error', 5000);
+                else if (msg.classList.contains('bg-yellow-50')) showToast(text, 'warning', 4000);
+                else showToast(text, 'info', 3000);
+                
+                msg.closest('[role="alert"]').style.display = 'none';
+            });
+        });
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

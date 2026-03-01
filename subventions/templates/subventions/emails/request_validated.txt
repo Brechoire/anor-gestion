@@ -1,0 +1,13 @@
+Bonjour {{ association.name }},
+
+Bonne nouvelle ! Votre demande de subvention pour l'année {{ request.period.year }} a été VALIDÉE.
+
+📋 Détails de votre demande :
+- Montant demandé : {{ request.requested_amount }} €
+- Date de validation : {{ request.validated_at|date:"d/m/Y" }}
+
+Vous pouvez consulter votre demande dans votre espace association :
+{{ site_url }}
+
+Cordialement,
+L'équipe {{ site_name }}

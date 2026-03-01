@@ -1,0 +1,187 @@
+{% extends 'base_velvet.html' %}
+
+{% block title %}Événements à venir{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 velvet-gradient opacity-90"></div>
+    
+    <div class="floating-shape w-72 h-72 bg-white/10 -top-20 -right-20"></div>
+    <div class="floating-shape w-96 h-96 bg-white/10 bottom-0 -left-20"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
+        <div class="text-center animate-fade-in">
+            <h1 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6">
+                Événements à venir
+            </h1>
+            <p class="text-xl text-white/80 max-w-2xl mx-auto">
+                Découvrez les prochains événements organisés par nos associations.
+            </p>
+        </div>
+    </div>
+</section>
+
+<!-- Events List Section -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {% if events %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for event in events %}
+                <article class="velvet-card bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden group">
+                    <!-- Event Image or Color Header -->
+                    <div class="h-48 velvet-gradient relative overflow-hidden">
+                        {% if event.poster %}
+                            <img src="{{ event.poster.url }}" alt="{{ event.title }}" 
+                                 class="w-full h-full object-cover">
+                        {% else %}
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <svg class="w-20 h-20 text-white/30" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                                </svg>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Date Badge -->
+                        <div class="absolute top-4 left-4">
+                            <div class="bg-white dark:bg-gray-800 rounded-xl px-4 py-2 shadow-lg text-center">
+                                <span class="block text-2xl font-bold text-primary-500">
+                                    {{ event.start_date|date:"d" }}
+                                </span>
+                                <span class="block text-xs font-medium text-gray-600 dark:text-gray-400 uppercase">
+                                    {{ event.start_date|date:"M" }}
+                                </span>
+                            </div>
+                        </div>
+                        
+                        <!-- Status Badge (if owner) -->
+                        {% if user.is_authenticated %}
+                            {% if event.association.validated_by == user or user.is_superuser %}
+                                {% if event.status == 'draft' %}
+                                    <div class="absolute top-4 right-4">
+                                        <span class="px-3 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">
+                                            Brouillon
+                                        </span>
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Card Content -->
+                    <div class="p-6">
+                        <!-- Association Name -->
+                        <p class="text-sm text-primary-500 font-medium mb-2">
+                            {{ event.association.name }}
+                        </p>
+                        
+                        <h3 class="font-display text-xl font-bold text-gray-900 dark:text-white mb-3 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors">
+                            <a href="{{ event.get_absolute_url }}">
+                                {{ event.title }}
+                            </a>
+                        </h3>
+                        
+                        <!-- Date & Time -->
+                        <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-3">
+                            <svg class="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                            <span>{{ event.start_date|date:"l d F Y à H:i" }}</span>
+                        </div>
+                        
+                        <!-- Location -->
+                        <div class="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 mb-4">
+                            <svg class="w-4 h-4 text-primary-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            <span class="truncate">
+                                {% if event.is_online %}
+                                    En ligne
+                                {% else %}
+                                    {{ event.location }}
+                                {% endif %}
+                            </span>
+                        </div>
+                        
+                        <!-- Price -->
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium
+                                {% if event.is_free %}
+                                    bg-green-100 text-green-700
+                                {% else %}
+                                    bg-primary-100 text-primary-700
+                                {% endif %}">
+                                {% if event.is_free %}
+                                    Gratuit
+                                {% else %}
+                                    {{ event.display_price }}
+                                {% endif %}
+                            </span>
+                            
+                            {% if event.max_participants > 0 %}
+                                <span class="text-sm text-gray-500">
+                                    {{ event.max_participants }} places max
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Action Button -->
+                        <a href="{{ event.get_absolute_url }}" 
+                           class="inline-flex items-center justify-center w-full py-3 rounded-xl border-2 border-primary-100 dark:border-primary-800 text-primary-500 dark:text-primary-400 font-semibold hover:bg-primary-50 dark:hover:bg-primary-900/30 transition-all group-hover:border-primary-300">
+                            Voir les détails
+                            <svg class="w-4 h-4 ml-2 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
+                            </svg>
+                        </a>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+        {% if is_paginated %}
+            <nav class="mt-16 flex items-center justify-center" aria-label="Pagination">
+                <div class="flex items-center gap-2 bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-2">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}" 
+                           class="flex items-center justify-center w-10 h-10 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </a>
+                    {% endif %}
+                    
+                    <div class="flex items-center gap-1 px-4">
+                        <span class="text-sm text-gray-600 dark:text-gray-400">
+                            Page <span class="font-semibold text-primary-500">{{ page_obj.number }}</span> sur <span class="font-semibold">{{ page_obj.paginator.num_pages }}</span>
+                        </span>
+                    </div>
+                    
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}" 
+                           class="flex items-center justify-center w-10 h-10 rounded-xl text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </a>
+                    {% endif %}
+                </div>
+            </nav>
+        {% endif %}
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-20">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+            </div>
+            
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Aucun événement à venir</h3>
+            <p class="text-gray-500 dark:text-gray-400 mb-6">
+                Il n'y a pas encore d'événements programmés.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

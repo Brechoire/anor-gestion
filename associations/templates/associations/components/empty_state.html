@@ -1,0 +1,86 @@
+{# Composant Empty State - Illustrations SVG créatives #}
+
+{% comment %}
+Usage:
+{% include 'associations/components/empty_state.html' with 
+    type='association' 
+    title='Aucune association' 
+    description='Commencez par créer votre première association.' 
+    action_url=create_url 
+    action_text='Créer une association' %}
+{% endcomment %}
+
+<div class="text-center py-16 px-4 animate-fade-in">
+    <div class="mx-auto w-48 h-48 mb-8">
+        {% if type == 'association' %}
+            <!-- Illustration association -->
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <circle cx="100" cy="100" r="80" fill="#e8f4fc"/>
+                <path d="M60 140V80L100 60L140 80V140H60Z" fill="#3a9bdc" fill-opacity="0.2"/>
+                <path d="M60 140H140V150H60V140Z" fill="#3a9bdc"/>
+                <rect x="80" y="100" width="15" height="25" fill="white"/>
+                <rect x="105" y="90" width="15" height="35" fill="white"/>
+                <circle cx="100" cy="50" r="8" fill="#d6e07f"/>
+                <path d="M140 60C150 60 160 70 160 85C160 100 150 110 140 110" stroke="#3a9bdc" stroke-width="3" stroke-linecap="round"/>
+                <path d="M60 60C50 60 40 70 40 85C40 100 50 110 60 110" stroke="#3a9bdc" stroke-width="3" stroke-linecap="round"/>
+            </svg>
+            
+        {% elif type == 'member' %}
+            <!-- Illustration membres -->
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <circle cx="100" cy="100" r="80" fill="#f9fbe8"/>
+                <circle cx="70" cy="85" r="20" fill="#3a9bdc" fill-opacity="0.3"/>
+                <circle cx="130" cy="85" r="20" fill="#d6e07f" fill-opacity="0.5"/>
+                <circle cx="100" cy="70" r="25" fill="#3a9bdc"/>
+                <path d="M50 140C50 120 70 110 100 110C130 110 150 120 150 140V150H50V140Z" fill="#3a9bdc"/>
+                <circle cx="100" cy="65" r="8" fill="#f9fbe8"/>
+            </svg>
+            
+        {% elif type == 'search' %}
+            <!-- Illustration recherche -->
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <circle cx="100" cy="100" r="80" fill="#f3f4f6"/>
+                <circle cx="90" cy="90" r="40" stroke="#3a9bdc" stroke-width="6" fill="none"/>
+                <path d="M120 120L150 150" stroke="#3a9bdc" stroke-width="6" stroke-linecap="round"/>
+                <path d="M75 90H105M90 75V105" stroke="#d6e07f" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="130" cy="130" r="5" fill="#d6e07f"/>
+            </svg>
+            
+        {% elif type == 'transfer' %}
+            <!-- Illustration transfert -->
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <circle cx="100" cy="100" r="80" fill="#fff7ed"/>
+                <circle cx="60" cy="100" r="25" fill="#3a9bdc"/>
+                <circle cx="140" cy="100" r="25" fill="#d6e07f"/>
+                <path d="M85 100H115" stroke="#6b7280" stroke-width="4" stroke-linecap="round" stroke-dasharray="4 4"/>
+                <path d="M105 90L115 100L105 110" stroke="#6b7280" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="60" cy="95" r="5" fill="white"/>
+                <circle cx="140" cy="95" r="5" fill="white"/>
+            </svg>
+            
+        {% else %}
+            <!-- Illustration générique -->
+            <svg viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+                <circle cx="100" cy="100" r="80" fill="#f3f4f6"/>
+                <rect x="70" y="70" width="60" height="60" rx="8" fill="#3a9bdc" fill-opacity="0.2"/>
+                <rect x="80" y="85" width="40" height="4" rx="2" fill="#3a9bdc"/>
+                <rect x="80" y="95" width="30" height="4" rx="2" fill="#3a9bdc"/>
+                <rect x="80" y="105" width="35" height="4" rx="2" fill="#3a9bdc"/>
+            </svg>
+        {% endif %}
+    </div>
+    
+    <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">{{ title }}</h3>
+    
+    <p class="text-gray-500 dark:text-gray-400 mb-6 max-w-md mx-auto">{{ description }}</p>
+    
+    {% if action_url and action_text %}
+        <a href="{{ action_url }}" 
+           class="inline-flex items-center rounded-md bg-primary-500 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-primary-600 transition-colors">
+            <svg class="-ml-1 mr-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M10.75 4.75a.75.75 0 00-1.5 0v4.5h-4.5a.75.75 0 000 1.5h4.5v4.5a.75.75 0 001.5 0v-4.5h4.5a.75.75 0 000-1.5h-4.5v-4.5z"/>
+            </svg>
+            {{ action_text }}
+        </a>
+    {% endif %}
+</div>

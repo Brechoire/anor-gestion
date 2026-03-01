@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer mon compte{% endblock %}
+
+{% block content %}
+<h1>Supprimer mon compte</h1>
+
+<div>
+    <h2>Attention !</h2>
+    <p>Cette action est irréversible. Toutes vos données seront définitivement supprimées.</p>
+</div>
+
+<form method="post">
+    {% csrf_token %}
+    
+    <p>Êtes-vous sûr de vouloir supprimer votre compte ?</p>
+    
+    <button type="submit">
+        Oui, supprimer mon compte
+    </button>
+    
+    <a href="{% url 'accounts:profile' %}">Annuler</a>
+</form>
+{% endblock %}

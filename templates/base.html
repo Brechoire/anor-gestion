@@ -1,0 +1,52 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Mon Site{% endblock %}</title>
+
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="{% url 'home' %}">Accueil</a>
+            <a href="{% url 'associations:list' %}">Associations</a>
+            {% if user.is_authenticated %}
+                <a href="{% url 'associations:my_list' %}">Mes Associations</a>
+                <a href="{% url 'accounts:profile' %}">Mon Profil</a>
+                {% if user.is_superuser %}
+                    <a href="{% url 'associations:admin_validation_list' %}">Valider Assos</a>
+                    <a href="{% url 'admin:associations_category_add' %}">+ Catégorie</a>
+                {% endif %}
+                <form method="post" action="{% url 'accounts:logout' %}">
+                    {% csrf_token %}
+                    <button type="submit">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{% url 'accounts:login' %}">Connexion</a>
+                <a href="{% url 'accounts:register' %}">Inscription</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <main>
+        {% if messages %}
+            <div>
+                {% for message in messages %}
+                    <div>{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; {% now "Y" %} Mon Site. Tous droits réservés.</p>
+    </footer>
+
+    <script src="{% static 'accounts/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

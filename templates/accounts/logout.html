@@ -1,0 +1,13 @@
+{% extends 'base.html' %}
+
+{% block title %}Déconnexion{% endblock %}
+
+{% block content %}
+<h1>Déconnexion</h1>
+
+<p>Vous êtes maintenant déconnecté.</p>
+
+<p><a href="{% url 'accounts:login' %}">Se reconnecter</a></p>
+
+<p><a href="{% url 'home' %}">Retour à l'accueil</a></p>
+{% endblock %}

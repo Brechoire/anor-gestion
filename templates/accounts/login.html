@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Connexion{% endblock %}
+
+{% block content %}
+<h1>Connexion</h1>
+
+<form method="post">
+    {% csrf_token %}
+    
+    {% if form.non_field_errors %}
+        <div>
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    {% endif %}
+    
+    <div>
+        <label for="id_username">Email :</label>
+        {{ form.username }}
+        {% if form.username.errors %}
+            <div>
+                {% for error in form.username.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    
+    <div>
+        <label for="id_password">Mot de passe :</label>
+        {{ form.password }}
+        {% if form.password.errors %}
+            <div>
+                {% for error in form.password.errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    
+    <button type="submit">Se connecter</button>
+</form>
+
+<p>
+    <a href="{% url 'accounts:password_reset' %}">Mot de passe oublié ?</a>
+</p>
+
+<p>
+    Pas encore de compte ? <a href="{% url 'accounts:register' %}">S'inscrire</a>
+</p>
+{% endblock %}

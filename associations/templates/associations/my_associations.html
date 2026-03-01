@@ -1,0 +1,151 @@
+{% extends 'base_velvet.html' %}
+
+{% block title %}Mes Associations{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 velvet-gradient opacity-90"></div>
+    <div class="floating-shape w-72 h-72 bg-white/10 -top-20 -right-20"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+            <div>
+                <h1 class="font-display text-4xl md:text-5xl font-bold text-white mb-4">
+                    Mes Associations
+                </h1>
+                <p class="text-xl text-white/80">
+                    Gérez et suivez vos associations
+                </p>
+            </div>
+            
+            <div class="mt-6 md:mt-0">
+                <a href="{% url 'associations:create' %}" 
+                   class="inline-flex items-center bg-white text-primary-500 px-6 py-3 rounded-full font-semibold shadow-xl hover:shadow-2xl hover:scale-105 transition-all">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Nouvelle association
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Pending Associations Alert -->
+{% if pending_associations %}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 relative z-10">
+        <div class="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-2xl p-6 shadow-lg">
+            <div class="flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-yellow-100 dark:bg-yellow-800 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-6 h-6 text-yellow-600 dark:text-yellow-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                </div>
+                
+                <div class="flex-1">
+                    <h3 class="font-display text-lg font-bold text-yellow-800 dark:text-yellow-200 mb-2">
+                        Associations en attente de validation
+                    </h3>
+                    
+                    <ul class="space-y-2">
+                        {% for association in pending_associations %}
+                            <li class="flex items-center gap-2 text-yellow-700 dark:text-yellow-300">
+                                <span class="w-2 h-2 rounded-full bg-yellow-400"></span>
+                                {{ association.name }} <span class="text-yellow-600 dark:text-yellow-400">({{ association.category.name }})</span>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+{% endif %}
+
+<!-- Associations Grid -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    {% if associations %}
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            {% for association in associations %}
+                <article class="velvet-card bg-white dark:bg-gray-800 rounded-2xl shadow-lg overflow-hidden group">
+                    <!-- Card Header -->
+                    <div class="h-32 velvet-gradient relative">
+                        
+                        <!-- Status Badge -->
+                        <div class="absolute top-4 right-4">
+                            <span class="px-3 py-1 rounded-full text-xs font-semibold shadow-lg
+                                {% if association.status == 'active' %}bg-green-100 text-green-700{% else %}bg-yellow-100 text-yellow-700{% endif %}">
+                                {{ association.get_status_display }}
+                            </span>
+                        </div>
+                        
+                        <!-- Logo -->
+                        <div class="absolute -bottom-8 left-6">
+                            <div class="w-16 h-16 rounded-2xl bg-white dark:bg-gray-700 shadow-xl flex items-center justify-center text-2xl font-bold text-primary-500">
+                                {{ association.name|first|upper }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Card Content -->
+                    <div class="pt-12 pb-6 px-6">
+                        <div class="flex items-center gap-2 mb-2">
+                            <span class="velvet-badge px-3 py-1 rounded-full text-xs font-semibold">
+                                {{ association.category.name }}
+                            </span>
+                        </div>
+                        
+                        <h3 class="font-display text-xl font-bold text-gray-900 dark:text-white mb-2 group-hover:text-primary-500 dark:group-hover:text-primary-400 transition-colors">
+                            <a href="{% url 'associations:detail' association.pk %}">
+                                {{ association.name }}
+                            </a>
+                        </h3>
+                        
+                        <p class="text-gray-600 dark:text-gray-400 text-sm mb-4 line-clamp-2">
+                            {{ association.description|truncatewords:20 }}
+                        </p>
+                        
+                        <!-- President Info -->
+                                                {% if association.get_president %}
+                            <div class="flex items-center gap-2 mb-4 text-sm text-gray-500 dark:text-gray-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                </svg>
+                                <span>{{ association.get_president }}</span>
+                            </div>
+                        {% endif %}
+                        
+                        <!-- Actions -->
+                        <div class="flex gap-3">
+                            <a href="{% url 'associations:detail' association.pk %}" 
+                               class="flex-1 py-2.5 px-4 rounded-xl border-2 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-medium text-center hover:bg-gray-50 dark:hover:bg-gray-700 transition-all">
+                                Voir
+                            </a>
+                        </div>
+                    </div>
+                </article>
+            {% endfor %}
+        </div>
+    {% else %}
+        <!-- Empty State -->
+        <div class="text-center py-20">
+            <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
+                <svg class="w-12 h-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+            </div>
+            
+            <h3 class="text-xl font-semibold text-gray-900 dark:text-white mb-2">Aucune association</h3>
+            
+            <p class="text-gray-500 dark:text-gray-400 mb-6">Commencez par créer votre première association.</p>
+            
+            <a href="{% url 'associations:create' %}" class="inline-flex items-center btn-gradient text-white px-6 py-3 rounded-full font-medium shadow-lg hover:shadow-xl transition-all">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+                </svg>
+                Créer une association
+            </a>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

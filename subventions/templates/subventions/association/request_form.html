@@ -1,0 +1,398 @@
+{% extends 'base_velvet.html' %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="relative overflow-hidden">
+    <div class="absolute inset-0 velvet-gradient opacity-90"></div>
+    
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="text-center">
+            <h1 class="font-display text-3xl md:text-4xl font-bold text-white mb-2">
+                {{ title }}
+            </h1>
+            <p class="text-white/80">{{ association.name }}</p>
+        </div>
+    </div>
+</section>
+
+<section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <form method="post" enctype="multipart/form-data" class="space-y-8">
+        {% csrf_token %}
+        
+        {% if form.non_field_errors %}
+            <div class="bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-2xl p-6">
+                <div class="flex items-start gap-4">
+                    <div class="w-10 h-10 rounded-xl bg-red-100 flex items-center justify-center flex-shrink-0">
+                        <svg class="w-5 h-5 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="font-display text-lg font-bold text-red-800 dark:text-red-200 mb-2">Erreurs dans le formulaire</h3>
+                        <ul class="space-y-1">
+                            {% for error in form.non_field_errors %}
+                                <li class="text-red-700 dark:text-red-300">{{ error }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+        
+        <!-- Section 1: Informations de l'association -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-primary-500">1</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Informations de l'association</h2>
+            </div>
+            
+            <div class="space-y-4">
+                <div>
+                    <p class="text-sm text-gray-500 mb-1">Nom de l'association</p>
+                    <p class="font-medium text-gray-900 dark:text-white text-lg">{{ association.name }}</p>
+                </div>
+                
+                <div>
+                    <p class="text-sm text-gray-500 mb-1">Adresse</p>
+                    <p class="font-medium text-gray-900 dark:text-white whitespace-pre-line">{{ association.address }}</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Email</p>
+                        <p class="font-medium text-gray-900 dark:text-white">{{ association.email }}</p>
+                    </div>
+                    <div>
+                        <p class="text-sm text-gray-500 mb-1">Téléphone</p>
+                        <p class="font-medium text-gray-900 dark:text-white">{{ association.phone }}</p>
+                    </div>
+                </div>
+                
+                <div class="pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <p class="text-sm text-gray-500 mb-1">SIRET</p>
+                    <p class="font-medium text-gray-900 dark:text-white">{{ association.siret }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 2: Membres du bureau -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-secondary-100 dark:bg-secondary-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-secondary-600">2</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Membres du bureau</h2>
+            </div>
+            
+            {% with office_members=association.get_office_members %}
+                {% if office_members %}
+                    <div class="space-y-4">
+                        {% for member in office_members %}
+                            <div class="p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+                                <div class="flex items-start gap-4">
+                                    <div class="w-12 h-12 rounded-full flex items-center justify-center text-lg font-bold flex-shrink-0
+                                        {% if 'Président' in member.role %}bg-primary-100 text-primary-700
+                                        {% elif 'Trésorier' in member.role %}bg-green-100 text-green-700
+                                        {% else %}bg-blue-100 text-blue-700{% endif %}">
+                                        {{ member.name|first|upper }}
+                                    </div>
+                                    <div class="flex-1">
+                                        <div class="flex items-center gap-2 mb-2">
+                                            <p class="font-semibold text-gray-900 dark:text-white">{{ member.name }}</p>
+                                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium
+                                                {% if 'Président' in member.role %}bg-primary-100 text-primary-800
+                                                {% elif 'Trésorier' in member.role %}bg-green-100 text-green-800
+                                                {% else %}bg-blue-100 text-blue-800{% endif %}">
+                                                {{ member.role }}
+                                            </span>
+                                        </div>
+                                        
+                                        <div class="space-y-1 text-sm">
+                                            {% if member.email %}
+                                                <p class="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                                                    </svg>
+                                                    {{ member.email }}
+                                                </p>
+                                            {% endif %}
+                                            
+                                            {% if member.phone %}
+                                                <p class="text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/>
+                                                    </svg>
+                                                    {{ member.phone }}
+                                                </p>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-8 text-gray-500">
+                        <svg class="w-12 h-12 mx-auto mb-3 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                        <p>Aucun membre du bureau renseigné.</p>
+                        <a href="{% url 'associations:office_update' association.pk %}" class="text-primary-500 hover:text-primary-600 mt-2 inline-block">
+                            Ajouter des membres →
+                        </a>
+                    </div>
+                {% endif %}
+            {% endwith %}
+        </div>
+        
+        <!-- Section 3: Encadrement -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-primary-500">3</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Encadrement</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.instructor_last_name.label }}
+                    </label>
+                    {{ form.instructor_last_name }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.instructor_first_name.label }}
+                    </label>
+                    {{ form.instructor_first_name }}
+                </div>
+                
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3">
+                        {{ form.instructor_registered_jeunesse_sport }}
+                        <label class="text-sm text-gray-700 dark:text-gray-300">
+                            {{ form.instructor_registered_jeunesse_sport.label }}
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 4: Adhérents -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-secondary-100 dark:bg-secondary-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-secondary-600">4</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Adhérents</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.young_members_count.label }}
+                    </label>
+                    {{ form.young_members_count }}
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.adult_members_count.label }}
+                    </label>
+                    {{ form.adult_members_count }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 5: Cotisation -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-green-100 dark:bg-green-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-green-600">5</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Cotisation</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.membership_fee.label }} *
+                    </label>
+                    {{ form.membership_fee }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.membership_facilities.label }}
+                    </label>
+                    {{ form.membership_facilities }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 6: Montant demandé -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-blue-600">6</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Subvention demandée</h2>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                    {{ form.requested_amount.label }} *
+                </label>
+                {{ form.requested_amount }}
+            </div>
+        </div>
+        
+        <!-- Section 7: Activités -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-purple-600">7</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Compte rendu d'activité</h2>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.activities_2025.label }} *
+                    </label>
+                    {{ form.activities_2025 }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.projects_2026.label }} *
+                    </label>
+                    {{ form.projects_2026 }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.observations.label }}
+                    </label>
+                    {{ form.observations }}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 8: Documents -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-orange-100 dark:bg-orange-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-orange-600">8</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Pièces jointes</h2>
+            </div>
+            
+            <div class="space-y-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.doc_comptes.label }} *
+                    </label>
+                    {{ form.doc_comptes }}
+                    <p class="mt-1 text-xs text-gray-500">{{ form.doc_comptes.help_text }}</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.doc_assurance.label }} *
+                    </label>
+                    {{ form.doc_assurance }}
+                    <p class="mt-1 text-xs text-gray-500">{{ form.doc_assurance.help_text }}</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.doc_statuts.label }}
+                    </label>
+                    {{ form.doc_statuts }}
+                    <p class="mt-1 text-xs text-gray-500">{{ form.doc_statuts.help_text }}</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.doc_rib.label }}
+                    </label>
+                    {{ form.doc_rib }}
+                    <p class="mt-1 text-xs text-gray-500">{{ form.doc_rib.help_text }}</p>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.doc_pv_ag.label }}
+                    </label>
+                    {{ form.doc_pv_ag }}
+                    <p class="mt-1 text-xs text-gray-500">{{ form.doc_pv_ag.help_text }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Section 9: Signature -->
+        <div class="bg-white dark:bg-gray-800 rounded-2xl shadow-lg p-8">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="w-12 h-12 rounded-xl bg-red-100 dark:bg-red-900/30 flex items-center justify-center">
+                    <span class="text-2xl font-bold text-red-600">9</span>
+                </div>
+                <h2 class="font-display text-xl font-bold text-gray-900 dark:text-white">Signature</h2>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.signature_place.label }} *
+                    </label>
+                    {{ form.signature_place }}
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.signature_date.label }} *
+                    </label>
+                    {{ form.signature_date }}
+                </div>
+                
+                <div class="md:col-span-2">
+                    <label class="block text-sm font-semibold text-gray-900 dark:text-white mb-2">
+                        {{ form.president_name.label }} *
+                    </label>
+                    {{ form.president_name }}
+                </div>
+                
+                <div class="md:col-span-2">
+                    <div class="flex items-center gap-3 p-4 bg-gray-50 dark:bg-gray-700 rounded-xl">
+                        {{ form.signature_validated }}
+                        <div>
+                            <label class="text-sm font-semibold text-gray-900 dark:text-white">
+                                {{ form.signature_validated.label }} *
+                            </label>
+                            <p class="text-xs text-gray-500">{{ form.signature_validated.help_text }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Boutons -->
+        <div class="flex items-center justify-end gap-4">
+            <a href="{% url 'subventions:open_periods' %}" 
+               class="px-8 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 font-semibold hover:bg-gray-50 dark:hover:bg-gray-800 transition-all">
+                Annuler
+            </a>
+            
+            <button type="submit" 
+                    class="px-8 py-3 rounded-xl btn-gradient text-white font-semibold shadow-lg hover:shadow-xl transition-all"
+                    onclick="return confirm('Êtes-vous sûr de vouloir soumettre cette demande ?')">
+                Soumettre la demande
+            </button>
+        </div>
+    </form>
+</section>
+{% endblock %}

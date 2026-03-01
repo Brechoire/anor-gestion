@@ -1,0 +1,18 @@
+Bonjour {{ association.name }},
+
+Une nouvelle période de demande de subvention vient d'ouvrir !
+
+📅 Période : {{ period.title }}
+📆 Dates : du {{ period.start_date|date:"d/m/Y" }} au {{ period.end_date|date:"d/m/Y" }}
+💰 Montant maximum : {{ period.max_amount }} €
+
+Pour soumettre votre demande, connectez-vous à votre espace association :
+{{ site_url }}
+
+N'oubliez pas de préparer :
+- Cahier de comptes
+- Attestation d'assurance
+- Informations sur vos activités 2025 et projets 2026
+
+Cordialement,
+L'équipe {{ site_name }}

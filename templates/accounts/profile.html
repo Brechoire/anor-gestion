@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block title %}Mon Profil{% endblock %}
+
+{% block content %}
+<h1>Mon Profil</h1>
+
+<section>
+    <h2>Informations</h2>
+    
+    <p><strong>Email :</strong> {{ user.email }}</p>
+    <p><strong>Prénom :</strong> {{ user.first_name|default:"Non renseigné" }}</p>
+    <p><strong>Nom :</strong> {{ user.last_name|default:"Non renseigné" }}</p>
+    <p><strong>Nom complet :</strong> {{ user.get_full_name|default:"Non renseigné" }}</p>
+    <p><strong>Date d'inscription :</strong> {{ user.date_joined|date:"d/m/Y à H:i" }}</p>
+    <p><strong>Dernière connexion :</strong> {{ user.last_login|date:"d/m/Y à H:i"|default:"Jamais" }}</p>
+</section>
+
+<section>
+    <h2>Actions</h2>
+    
+    <p>
+        <a href="{% url 'accounts:profile_edit' %}">Modifier mon profil</a>
+    </p>
+    
+    <p>
+        <a href="{% url 'accounts:password_change' %}">Changer mon mot de passe</a>
+    </p>
+    
+    <p>
+        <a href="{% url 'accounts:profile_delete' %}">Supprimer mon compte</a>
+    </p>
+</section>
+{% endblock %}
