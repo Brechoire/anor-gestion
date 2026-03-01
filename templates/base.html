@@ -2,32 +2,39 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta charset="UTF-8">
+    <meta charset="-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Mon Site{% endblock %}</title>
-
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    {% block extra_css %}{% endblock %}
 </head>
-<body>
-    <header>
-        <nav>
-            <a href="{% url 'home' %}">Accueil</a>
-            <a href="{% url 'associations:list' %}">Associations</a>
-            {% if user.is_authenticated %}
-                <a href="{% url 'associations:my_list' %}">Mes Associations</a>
-                <a href="{% url 'accounts:profile' %}">Mon Profil</a>
-                {% if user.is_superuser %}
-                    <a href="{% url 'associations:admin_validation_list' %}">Valider Assos</a>
-                    <a href="{% url 'admin:associations_category_add' %}">+ Catégorie</a>
-                {% endif %}
-                <form method="post" action="{% url 'accounts:logout' %}">
-                    {% csrf_token %}
-                    <button type="submit">Déconnexion</button>
-                </form>
-            {% else %}
-                <a href="{% url 'accounts:login' %}">Connexion</a>
-                <a href="{% url 'accounts:register' %}">Inscription</a>
-            {% endif %}
-        </nav>
+<body class="bg-gray-50">
+    <header class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <a href="{% url 'home' %}" class="text-2xl font-bold text-blue-600">ANOR</a>
+                </div>
+                <nav class="flex space-x-1">
+                    <a href="{% url 'home' %}" class="text-gray-600 hover:text-blue-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Accueil</a>
+                    <a href="{% url 'associations:list' %}" class="text-gray-600 hover:text-blue-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Associations</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'associations:my_list' %}" class="text-gray-600 hover:text-blue-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Mes Associations</a>
+                        <a href="{% url 'accounts:profile' %}" class="text-gray-600 hover:text-blue-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Mon Profil</a>
+                        {% if user.is_superuser %}
+                            <a href="{% url 'associations:admin_validation_list' %}" class="text-amber-600 hover:text-amber-700 hover:bg-amber-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Valider Assos</a>
+                        {% endif %}
+                        <form method="post" action="{% url 'accounts:logout' %}" class="inline ml-2">
+                            {% csrf_token %}
+                            <button type="submit" class="text-red-600 hover:text-red-700 hover:bg-red-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Déconnexion</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="text-gray-600 hover:text-blue-600 hover:bg-gray-50 px-3 py-2 rounded-md text-sm font-medium transition-colors">Connexion</a>
+                        <a href="{% url 'accounts:register' %}" class="bg-blue-600 text-white hover:bg-blue-700 px-4 py-2 rounded-md text-sm font-medium transition-colors ml-2">Inscription</a>
+                    {% endif %}
+                </nav>
+            </div>
+        </div>
     </header>
 
     <main>
@@ -42,8 +49,23 @@
         {% block content %}{% endblock %}
     </main>
 
-    <footer>
-        <p>&copy; {% now "Y" %} Mon Site. Tous droits réservés.</p>
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <span class="text-lg font-bold text-blue-600">ANOR</span>
+                    <p class="text-sm text-gray-500 mt-1">Espace Associations</p>
+                </div>
+                <div class="flex space-x-6 text-sm text-gray-600">
+                    <a href="{% url 'home' %}" class="hover:text-blue-600 transition-colors">Accueil</a>
+                    <a href="{% url 'associations:list' %}" class="hover:text-blue-600 transition-colors">Associations</a>
+                    <a href="{% url 'accounts:login' %}" class="hover:text-blue-600 transition-colors">Connexion</a>
+                </div>
+                <div class="mt-4 md:mt-0 text-sm text-gray-500">
+                    &copy; {% now "Y" %} ANOR. Tous droits réservés.
+                </div>
+            </div>
+        </div>
     </footer>
 
     <script src="{% static 'accounts/js/main.js' %}"></script>

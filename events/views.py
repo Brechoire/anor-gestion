@@ -125,11 +125,18 @@ class EventCreateView(LoginRequiredMixin, CreateView):
 
     def dispatch(self, request, *args, **kwargs):
         # Vérifier que l'utilisateur a une association
-        self.association = get_object_or_404(
-            Association,
-            pk=kwargs.get("association_pk"),
-            validated_by=request.user,
-        )
+        association_pk = kwargs.get("association_pk")
+        try:
+            self.association = Association.objects.get(
+                pk=association_pk,
+                validated_by=request.user,
+            )
+        except Association.DoesNotExist:
+            messages.error(
+                request,
+                f"L'association demandée (ID: {association_pk}) n'existe pas ou vous n'avez pas la permission d'y accéder.",
+            )
+            return redirect("events:list")
         return super().dispatch(request, *args, **kwargs)
 
     def get_form_kwargs(self):
